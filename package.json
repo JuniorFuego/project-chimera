@@ -1,0 +1,34 @@
+{
+  "name": "project-chimera",
+  "version": "0.1.0",
+  "description": "Web3 gaming interoperability platform built on Saga",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces",
+    "dev": "node scripts/dev.js",
+    "clean": "npm run clean --workspaces --if-present",
+    "setup": "node scripts/setup.js",
+    "verify": "node scripts/verify-setup.js",
+    "build:types": "npm run build -w @chimera/shared-types",
+    "build:sdk": "npm run build -w @chimera/sdk",
+    "build:backend": "npm run build -w @chimera/backend",
+    "build:frontend": "npm run build -w @chimera/frontend"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "prettier": "^3.0.0",
+    "eslint": "^8.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "chimera-id",
+    "chimera-registry", 
+    "c-script-engine",
+    "shared-types"
+]
+
+[workspace.dependencies]
+cosmwasm-std = "1.5.11"
+cosmwasm-schema = "1.5.11"
+cw-storage-plus = "1.2.0"
+cw2 = "1.1.0"
+schemars = "0.8.0"
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+thiserror = "1.0"

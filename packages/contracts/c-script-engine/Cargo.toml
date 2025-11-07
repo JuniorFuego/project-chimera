@@ -1,0 +1,21 @@
+[package]
+name = "c-script-engine"
+version = "0.1.0"
+edition = "2021"
+description = "C-Script Engine smart contract for cross-game conditional logic rules"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cosmwasm-std = { workspace = true }
+cosmwasm-schema = { workspace = true }
+cw-storage-plus = { workspace = true }
+cw2 = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+chimera-shared-types = { path = "../shared-types" }
+
+[dev-dependencies]
+cosmwasm-std = { workspace = true }

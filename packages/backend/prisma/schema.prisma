@@ -1,0 +1,159 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id          String   @id // wallet address
+  passportId  String   @unique
+  stamps      Stamp[]
+  gameHistory GameHistory[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("players")
+  @@index([passportId])
+  @@index([createdAt])
+}
+
+model Game {
+  id              String   @id @default(cuid())
+  gameId          String   @unique
+  name            String
+  contractAddress String   @unique
+  metadata        Json
+  active          Boolean  @default(true)
+  stamps          Stamp[]
+  assetSchemas    AssetSchema[]
+  rules           Rule[]
+  gameHistory     GameHistory[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@map("games")
+  @@index([gameId])
+  @@index([contractAddress])
+  @@index([active])
+  @@index([createdAt])
+}
+
+model Stamp {
+  id              String   @id @default(cuid())
+  playerId        String
+  gameId          String
+  achievementType String
+  value           String
+  metadata        String?
+  timestamp       DateTime
+  verified        Boolean  @default(false)
+  blockHeight     BigInt?  // For blockchain verification
+  txHash          String?  // Transaction hash for verification
+  
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  game   Game   @relation(fields: [gameId], references: [gameId], onDelete: Cascade)
+  
+  @@map("stamps")
+  @@index([playerId, gameId])
+  @@index([achievementType])
+  @@index([timestamp])
+  @@index([verified])
+  @@index([gameId, achievementType])
+  @@index([playerId, timestamp])
+}
+
+model AssetSchema {
+  id           String @id @default(cuid())
+  gameId       String
+  assetType    String
+  schema       Json   // TraitDefinition[]
+  rarityLevels Json   // string[]
+  categories   Json   // string[]
+  version      Int    @default(1)
+  active       Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  game Game @relation(fields: [gameId], references: [gameId], onDelete: Cascade)
+  
+  @@map("asset_schemas")
+  @@unique([gameId, assetType, version])
+  @@index([gameId])
+  @@index([assetType])
+  @@index([active])
+  @@index([version])
+}
+
+model Rule {
+  id          String   @id @default(cuid())
+  ruleId      String   @unique // External rule identifier
+  gameId      String
+  name        String
+  description String
+  conditions  Json     // Condition[]
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  game Game @relation(fields: [gameId], references: [gameId], onDelete: Cascade)
+  
+  @@map("rules")
+  @@index([ruleId])
+  @@index([gameId])
+  @@index([active])
+  @@index([gameId, active])
+}
+
+model GameHistory {
+  id           String   @id @default(cuid())
+  playerId     String
+  gameId       String
+  firstPlayed  DateTime
+  lastPlayed   DateTime
+  totalStamps  Int      @default(0)
+  
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  game   Game   @relation(fields: [gameId], references: [gameId], onDelete: Cascade)
+  
+  @@map("game_history")
+  @@unique([playerId, gameId])
+  @@index([playerId])
+  @@index([gameId])
+  @@index([lastPlayed])
+  @@index([totalStamps])
+}
+
+// Event tracking for blockchain synchronization
+model BlockchainEvent {
+  id          String   @id @default(cuid())
+  eventType   String   // "stamp_added", "game_registered", "rule_created"
+  blockHeight BigInt
+  txHash      String
+  eventData   Json
+  processed   Boolean  @default(false)
+  processedAt DateTime?
+  createdAt   DateTime @default(now())
+  
+  @@map("blockchain_events")
+  @@index([eventType])
+  @@index([blockHeight])
+  @@index([processed])
+  @@index([txHash])
+  @@index([createdAt])
+}
+
+// System configuration and metadata
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+  
+  @@map("system_config")
+}
